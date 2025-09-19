@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: swaroop-dev-istio
+  labels:
+    name: swaroop-dev-istio
+    maistra.io/member-of: swaroop-dev-istio

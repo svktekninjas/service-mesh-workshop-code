@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boards-mongodb
+  labels:
+    app: boards
+    component: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: boards
+      component: mongodb
+  template:
+    metadata:
+      labels:
+        app: boards
+        component: mongodb
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: mongodb
+        image: docker.io/mongo:3.6
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          value: "admin"
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          value: "adminpass"
+        - name: MONGO_INITDB_DATABASE
+          value: "boardsDevelopment"
+        volumeMounts:
+        - mountPath: /data/db
+          name: mongodb-data
+        - mountPath: /docker-entrypoint-initdb.d
+          name: mongodb-init-script
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            memory: 256Mi
+        livenessProbe:
+          tcpSocket:
+            port: 27017
+          initialDelaySeconds: 30
+          timeoutSeconds: 1
+        readinessProbe:
+          exec:
+            command:
+            - mongo
+            - --eval
+            - "db.adminCommand('ping')"
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+      volumes:
+      - name: mongodb-data
+        persistentVolumeClaim:
+          claimName: boards-mongodb
+      - name: mongodb-init-script
+        configMap:
+          name: mongodb-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boards-mongodb
+  labels:
+    app: boards
+    component: mongodb
+spec:
+  ports:
+  - port: 27017
+    protocol: TCP
+    targetPort: 27017
+  selector:
+    app: boards
+    component: mongodb

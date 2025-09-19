@@ -1,0 +1,105 @@
+apiVersion: maistra.io/v2
+kind: ServiceMeshControlPlane
+metadata:
+  name: workshop-install
+  namespace: swaroop-dev-istio
+spec:
+  version: v2.5
+  
+  tracing:
+    type: Jaeger
+    sampling: 10000
+  
+  addons:
+    jaeger:
+      name: jaeger
+      install:
+        storage:
+          type: Memory
+          memory:
+            maxTraces: 100000
+        ingress:
+          enabled: true
+    
+    kiali:
+      enabled: true
+      name: kiali
+      install:
+        dashboard:
+          viewOnly: false
+        service:
+          ingress:
+            enabled: true
+    
+    grafana:
+      enabled: true
+      install:
+        config:
+          env:
+            GF_SECURITY_ADMIN_USER: admin
+            GF_SECURITY_ADMIN_PASSWORD: admin
+        service:
+          ingress:
+            enabled: true
+    
+    prometheus:
+      enabled: true
+  
+  gateways:
+    ingress:
+      enabled: true
+      runtime:
+        deployment:
+          replicas: 1
+        container:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+    egress:
+      enabled: true
+      runtime:
+        deployment:
+          replicas: 1
+        container:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+  
+  runtime:
+    components:
+      pilot:
+        deployment:
+          replicas: 1
+        container:
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+      proxy:
+        runtime:
+          container:
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                cpu: 100m
+                memory: 128Mi
+  
+  security:
+    dataPlane:
+      mtls: true
+      automtls: true
+    controlPlane:
+      mtls: true
