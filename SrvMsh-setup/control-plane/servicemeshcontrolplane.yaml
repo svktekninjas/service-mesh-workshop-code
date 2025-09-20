@@ -6,6 +6,22 @@ metadata:
 spec:
   version: v2.5
   
+  telemetry:
+    type: Istiod
+  
+  general:
+    logging:
+      componentLevels:
+        default: info
+    validationMessages: true
+  
+  profiles:
+    - default
+  
+  proxy:
+    logging:
+      level: info
+  
   tracing:
     type: Jaeger
     sampling: 10000
@@ -48,6 +64,8 @@ spec:
   gateways:
     ingress:
       enabled: true
+      namespace: swaroop-dev-istio
+      service: {}
       runtime:
         deployment:
           replicas: 1
@@ -61,6 +79,8 @@ spec:
               memory: 512Mi
     egress:
       enabled: true
+      namespace: swaroop-dev-istio
+      service: {}
       runtime:
         deployment:
           replicas: 1
@@ -72,6 +92,8 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+    openshiftRoute:
+      enabled: false
   
   runtime:
     components:
@@ -79,6 +101,9 @@ spec:
         deployment:
           replicas: 1
         container:
+          env:
+            PILOT_SKIP_VALIDATE_TRUST_DOMAIN: "true"
+            PILOT_ENABLE_WORKLOAD_ENTRY_AUTOREGISTRATION: "true"
           resources:
             requests:
               cpu: 200m
@@ -87,19 +112,22 @@ spec:
               cpu: 1000m
               memory: 1Gi
       proxy:
-        runtime:
-          container:
-            resources:
-              requests:
-                cpu: 10m
-                memory: 64Mi
-              limits:
-                cpu: 100m
-                memory: 128Mi
+        container:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
   
   security:
     dataPlane:
-      mtls: true
-      automtls: true
+      mtls: false
+      automtls: false
     controlPlane:
-      mtls: true
+      mtls: false
+    identity:
+      type: ThirdParty
+      thirdParty:
+        audience: istio-ca

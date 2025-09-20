@@ -1,0 +1,20 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: ratings-to-egress
+  namespace: $USER_NAMESPACE-back
+spec:
+  exportTo:
+  - .
+  host: istio-egressgateway.istio-system.svc.cluster.local
+  subsets:
+  - name: mysql-external
+    trafficPolicy:
+      loadBalancer:
+        simple: RANDOM
+      portLevelSettings:
+      - port:
+          number: 443
+        tls:
+          mode: ISTIO_MUTUAL
+          sni: mysql.istio-system.svc.cluster.local
