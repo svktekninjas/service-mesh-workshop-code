@@ -167,12 +167,12 @@ parameters:
   displayName: git branch
   name: GIT_BRANCH
   required: true
-  value: master
+  value: redrct-fix
 - description: The source code URI
   displayName: git URI
   name: GIT_URI
   required: true
-  value: 'https://github.com/dudash/openshift-microservices.git'
+  value: 'https://github.com/svktekninjas/service-mesh-workshop-code.git'
 - description: The nodejs version tag to uses
   displayName: Node.js version tag
   name: NODEJS_VERSION_TAG
