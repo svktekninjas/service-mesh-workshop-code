@@ -107,7 +107,7 @@ if (FAKE_USER === true || FAKE_USER == "true") {
   debugSSO('FORCE_HTTPS=' + FORCE_HTTPS)
 
   const authConfig = {
-    'realm': 'master',
+    'realm': 'microservices-demo',
     'auth-server-url': SSO_PROTOCOL + '://' + SSO_SVC_HOST + '/auth',
     'ssl-required': 'external',
     'resource': 'client-app',
