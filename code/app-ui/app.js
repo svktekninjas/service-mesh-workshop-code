@@ -29,6 +29,23 @@ const SESSION_SECRET = process.env.SESSION_SECRET || 'pleasechangeme'
 const FAKE_USER = process.env.FAKE_USER || false
 
 var app = express()
+
+// Trust proxy headers when behind Istio/reverse proxy
+// This is CRITICAL for Keycloak to construct correct redirect URIs
+if (FORCE_HTTPS === true || FORCE_HTTPS === 'true') {
+  app.set('trust proxy', true)
+  debugSSO('Trusting proxy headers for HTTPS')
+
+  // Force HTTPS headers for Keycloak redirect URI
+  app.use(function(req, res, next) {
+    // Set headers that Keycloak will use to construct redirect URI
+    req.headers['x-forwarded-proto'] = 'https';
+    req.headers['x-forwarded-host'] = SSO_SVC_HOST;
+    debugSSO('Forcing headers - proto: https, host: ' + SSO_SVC_HOST);
+    next();
+  });
+}
+
 app.use(cors())
 
 // Create a session-store for keycloak middleware.
@@ -88,15 +105,6 @@ if (FAKE_USER === true || FAKE_USER == "true") {
   debugSSO('SSO_SVC_PORT=' + SSO_SVC_PORT)
   debugSSO('SSO_PROTOCOL=' + SSO_PROTOCOL)
   debugSSO('FORCE_HTTPS=' + FORCE_HTTPS)
-
-  // Set up middleware to force HTTPS in redirect URIs
-  if (FORCE_HTTPS === true || FORCE_HTTPS === 'true') {
-    app.use(function(req, res, next) {
-      // Force the protocol to be HTTPS for Keycloak redirect URI
-      req.headers['x-forwarded-proto'] = 'https';
-      next();
-    });
-  }
 
   const authConfig = {
     'realm': 'master',
