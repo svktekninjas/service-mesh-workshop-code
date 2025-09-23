@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak-postgresql
+  namespace: default
+  labels:
+    app: keycloak
+    component: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak
+      component: database
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: keycloak
+        component: database
+    spec:
+      # InitContainer to fix permissions before PostgreSQL starts
+      initContainers:
+      - name: fix-permissions
+        image: busybox
+        command: ['sh', '-c']
+        args:
+          - |
+            echo "Fixing permissions for PostgreSQL data directory..."
+            # PostgreSQL in RHEL runs as UID 26, GID 26
+            chown -R 26:26 /var/lib/pgsql/data
+            chmod -R 700 /var/lib/pgsql/data
+            echo "Permissions fixed successfully!"
+        volumeMounts:
+        - name: keycloak-postgresql-claim
+          mountPath: /var/lib/pgsql/data
+        # Run as root to be able to change permissions
+        securityContext:
+          runAsUser: 0
+          privileged: true
+      containers:
+      - name: keycloak-postgresql
+        image: registry.access.redhat.com/rhscl/postgresql-10-rhel7:1
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: POSTGRESQL_USER
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_USERNAME
+              name: keycloak-db-secret
+        - name: POSTGRESQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: POSTGRES_PASSWORD
+              name: keycloak-db-secret
+        - name: POSTGRESQL_DATABASE
+          value: root
+        ports:
+        - containerPort: 5432
+          protocol: TCP
+        livenessProbe:
+          initialDelaySeconds: 30
+          tcpSocket:
+            port: 5432
+          timeoutSeconds: 1
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - psql -h 127.0.0.1 -U $POSTGRESQL_USER -q -d $POSTGRESQL_DATABASE -c 'SELECT 1'
+          initialDelaySeconds: 5
+          timeoutSeconds: 1
+        volumeMounts:
+        - mountPath: /var/lib/pgsql/data
+          name: keycloak-postgresql-claim
+        # Explicitly run as PostgreSQL user (UID 26)
+        securityContext:
+          runAsUser: 26
+          runAsGroup: 26
+          fsGroup: 26
+      volumes:
+      - name: keycloak-postgresql-claim
+        persistentVolumeClaim:
+          claimName: keycloak-postgresql-claim
+      # Set fsGroup for volume ownership
+      securityContext:
+        fsGroup: 26
+        supplementalGroups: [26]

@@ -71,9 +71,11 @@ objects:
           - name: PROFILE_SVC_HOST
             value: userprofile
           - name: SSO_SVC_HOST
-            value: auth-sso73-x509
-          - name: SSO_SVC_HOST
-            value: '8443'
+            value: istio-ingressgateway-https-swaroop-dev-istio.apps.o5q3q9s0t8s7g7a.8a9o.p1.openshiftapps.com
+          - name: SSO_PROTOCOL
+            value: https
+          - name: FORCE_HTTPS
+            value: "true"
           image: ${APPLICATION_NAME}
           imagePullPolicy: Always
           name: ${APPLICATION_NAME}

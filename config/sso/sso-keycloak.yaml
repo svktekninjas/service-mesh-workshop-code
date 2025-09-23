@@ -4,6 +4,8 @@ metadata:
   name: workshop-keycloak
   labels:
     app: sso
+  annotations:
+    sidecar.istio.io/inject: "true"
 spec:
   externalAccess:
     enabled: true

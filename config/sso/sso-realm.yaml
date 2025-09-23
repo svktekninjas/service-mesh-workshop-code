@@ -19,21 +19,21 @@ spec:
       - "*"
     roles:
       realm:
-      - name: cool-kids
-        description: cool kids are cool
-        clientRole: false
+        - name: cool-kids
+          description: cool kids are cool
+          clientRole: false
       client:
         client-app:
-        - name: client-app-member
-          description: for members of the client app
-          clientRole: true
+          - name: client-app-member
+            description: for members of the client app
+            clientRole: true
     clients:
       - description: "Microservices demo application UI clients"
         clientId: client-app
         publicClient: true
         redirectUris:
-        - %APP_URL%/*
-        adminUrl: %APP_URL%/
+        - https://istio-ingressgateway-https-swaroop-dev-istio.apps.o5q3q9s0t8s7g7a.8a9o.p1.openshiftapps.com/*
+        adminUrl: https://istio-ingressgateway-https-swaroop-dev-istio.apps.o5q3q9s0t8s7g7a.8a9o.p1.openshiftapps.com/
         directAccessGrantsEnabled: true
         standardFlowEnabled: true
         webOrigins:

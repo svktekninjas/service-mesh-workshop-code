@@ -23,6 +23,8 @@ const PROFILE_SVC_HOST = process.env.PROFILE_SVC_HOST || 'userprofile'
 const PROFILE_SVC_PORT = process.env.PROFILE_SVC_PORT || '8080'
 const SSO_SVC_HOST = process.env.SSO_SVC_HOST || 'sso73-x509'
 const SSO_SVC_PORT = process.env.SSO_SVC_PORT || '8443'
+const SSO_PROTOCOL = process.env.SSO_PROTOCOL || 'https'
+const FORCE_HTTPS = process.env.FORCE_HTTPS || false
 const SESSION_SECRET = process.env.SESSION_SECRET || 'pleasechangeme'
 const FAKE_USER = process.env.FAKE_USER || false
 
@@ -84,9 +86,21 @@ if (FAKE_USER === true || FAKE_USER == "true") {
   debugSSO('using JavaScript config')
   debugSSO('SSO_SVC_HOST=' + SSO_SVC_HOST)
   debugSSO('SSO_SVC_PORT=' + SSO_SVC_PORT)
+  debugSSO('SSO_PROTOCOL=' + SSO_PROTOCOL)
+  debugSSO('FORCE_HTTPS=' + FORCE_HTTPS)
+
+  // Set up middleware to force HTTPS in redirect URIs
+  if (FORCE_HTTPS === true || FORCE_HTTPS === 'true') {
+    app.use(function(req, res, next) {
+      // Force the protocol to be HTTPS for Keycloak redirect URI
+      req.headers['x-forwarded-proto'] = 'https';
+      next();
+    });
+  }
+
   const authConfig = {
-    'realm': 'microservices-demo',
-    'auth-server-url': 'https://' + SSO_SVC_HOST + '/auth',
+    'realm': 'master',
+    'auth-server-url': SSO_PROTOCOL + '://' + SSO_SVC_HOST + '/auth',
     'ssl-required': 'external',
     'resource': 'client-app',
     'public-client': true,

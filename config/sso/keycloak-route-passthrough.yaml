@@ -1,0 +1,21 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: keycloak
+  namespace: default
+  labels:
+    app: sso
+    component: keycloak
+  annotations:
+    description: "Route for Keycloak with passthrough TLS termination"
+spec:
+  host: keycloak-default.apps.o5q3q9s0t8s7g7a.8a9o.p1.openshiftapps.com
+  port:
+    targetPort: 8443
+  tls:
+    termination: passthrough
+  to:
+    kind: Service
+    name: keycloak
+    weight: 100
+  wildcardPolicy: None

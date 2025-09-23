@@ -1,0 +1,26 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: ingressgateway
+  namespace: default
+spec:
+  hosts:
+  - '*'
+  gateways:
+  - default/ingressgateway
+  http:
+  # Route Keycloak authentication requests
+  - match:
+    - uri:
+        prefix: /auth
+    route:
+    - destination:
+        host: keycloak.default.svc.cluster.local
+        port:
+          number: 8443
+  # Route all other traffic to app-ui
+  - route:
+    - destination:
+        host: app-ui
+        port:
+          number: 8080

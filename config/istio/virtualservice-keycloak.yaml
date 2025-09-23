@@ -1,0 +1,24 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: keycloak-vs
+  namespace: default
+spec:
+  hosts:
+  - '*'
+  gateways:
+  - ingressgateway
+  http:
+  - match:
+    - uri:
+        prefix: /auth
+    route:
+    - destination:
+        host: keycloak.default.svc.cluster.local
+        port:
+          number: 8080
+  - route:
+    - destination:
+        host: app-ui
+        port:
+          number: 8080

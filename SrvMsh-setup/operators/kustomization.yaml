@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - elasticsearch-operator.yaml
   - jaeger-operator.yaml
+  - keycloak-operator.yaml
   - kiali-operator.yaml
   - servicemesh-operator.yaml
