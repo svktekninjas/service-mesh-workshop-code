@@ -57,7 +57,7 @@ items:
                 name: userprofile-postgresql
           - name: POSTGRESQL_SERVICE_PORT
             value: "5432"
-          image: %USER_PROFILE_IMAGE_URI%:1.0
+          image: image-registry.openshift-image-registry.svc:5000/default/userprofile:1.0
           imagePullPolicy: Always
           name: userprofile
           ports:
@@ -137,6 +137,27 @@ items:
           name: userprofile-postgresql
         name: userprofile-postgresql
       spec:
+        # Pod-level security context for volume ownership
+        securityContext:
+          fsGroup: 26
+          supplementalGroups: [26]
+        # Init container to fix permissions
+        initContainers:
+        - name: fix-permissions
+          image: busybox
+          command: ['sh', '-c']
+          args:
+            - |
+              echo "Fixing permissions for PostgreSQL data directory..."
+              chown -R 26:26 /var/lib/pgsql/data
+              chmod -R 700 /var/lib/pgsql/data
+              echo "Permissions fixed successfully!"
+          volumeMounts:
+          - name: userprofile-postgresql-data
+            mountPath: /var/lib/pgsql/data
+          securityContext:
+            runAsUser: 0
+            privileged: true
         containers:
         - capabilities: {}
           env:
@@ -180,6 +201,8 @@ items:
           securityContext:
             capabilities: {}
             privileged: false
+            runAsUser: 26
+            runAsGroup: 26
           terminationMessagePath: /dev/termination-log
           volumeMounts:
           - mountPath: /var/lib/pgsql/data
